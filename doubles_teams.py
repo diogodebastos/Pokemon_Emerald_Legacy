@@ -769,6 +769,28 @@ COMBOS = [
               'while it chips the foes every turn. Aerodactyl leads with fast Rock Slide flinches and uses Taunt to stop the foes’ Rain Dance or Sunny Day from replacing the sand. '
               'Tyranitar is slow (base 61 Speed), so its Rock Slide rarely flinches until it has used Dragon Dance. Aerodactyl is Flying, so Tyranitar’s Earthquake never hits it. '
               'Watch out: both are weak to Water and Steel.'),
+    dict(name='Teeter Dance + Own Tempo', pair=[
+            m('SPINDA', 'OWN_TEMPO', 'LEFTOVERS', 'Jolly', ['TEETER_DANCE', 'ENCORE', 'RETURN', 'PROTECT'], ''),
+            m('SLOWKING', 'OWN_TEMPO', 'LEFTOVERS', 'Modest', ['SURF', 'PSYCHIC', 'ICE_BEAM', 'PROTECT'], '')],
+         html='<b>Teeter Dance</b> confuses every other Pokémon on the field, <b>your partner included</b>. Own Tempo blocks it, and both of these have Own Tempo, '
+              'so both foes end up confused and your side doesn’t. A confused Pokémon hits itself half the time in Gen 3. Spinda learns it at level 26, so this works early in the game. '
+              'Substitute and a foe’s own Own Tempo stop it.'),
+    dict(name='Follow Me + Eruption', pair=[
+            m('TOGETIC', 'SERENE_GRACE', 'LEFTOVERS', 'Bold', ['FOLLOW_ME', 'HELPING_HAND', 'SUNNY_DAY', 'PROTECT'], ''),
+            m('CAMERUPT', 'FLAME_BODY', 'CHARCOAL', 'Quiet', ['ERUPTION', 'FIRE_BLAST', 'EARTHQUAKE', 'PROTECT'], '')],
+         html='<b>Eruption</b> hits both foes at 150 power, but its power falls with the user’s HP. Togetic’s <b>Follow Me</b> draws the foes’ single-target attacks, so Camerupt stays at full HP. '
+              'Once the threats are handled, Togetic’s <b>Helping Hand</b> (+5 priority) adds ×1.5 power, and <b>Sunny Day</b> adds another ×1.5 to Fire moves. Togetic is Flying, so Earthquake never hits it. '
+              'Spread moves still hit Camerupt, and it is 4× weak to Water. Wailord’s Water Spout works the same way in rain.'),
+    dict(name='Hiding in sand with Sand Veil', pair=[
+            m('TYRANITAR', 'SAND_STREAM', 'LEFTOVERS', 'Adamant', ['ROCK_SLIDE', 'EARTHQUAKE', 'CRUNCH', 'PROTECT'], ''),
+            m('GLIGAR', 'SAND_VEIL', 'LEFTOVERS', 'Jolly', ['EARTHQUAKE', 'ROCK_SLIDE', 'AERIAL_ACE', 'PROTECT'], '')],
+         html='This hack strengthens <b>Sand Veil</b>: in a sandstorm, attacks aimed at Gligar are made <b>20% less accurate</b> and its <b>Sp. Def rises by 50%</b>, the same boost Rock types get. '
+              'Tyranitar’s Sand Stream keeps the sand up for good. Gligar is Ground/Flying, so the sand doesn’t hurt it and Tyranitar’s Earthquake can’t hit it, while both of them use Rock Slide on the foes.'),
+    dict(name='Damp against Explosion', pair=[
+            m('QUAGSIRE', 'DAMP', 'LEFTOVERS', 'Relaxed', ['SURF', 'EARTHQUAKE', 'ICE_BEAM', 'PROTECT'], ''),
+            m('SALAMENCE', 'INTIMIDATE', 'LEFTOVERS', 'Naive', ['DRAGON_CLAW', 'ROCK_SLIDE', 'FIRE_BLAST', 'PROTECT'], '')],
+         html='While a <b>Damp</b> Pokémon is on the field, <b>nobody</b> can use Explosion or Self-Destruct. That shuts down the classic Metagross + Gengar lead and other Explosion teams. '
+              'Salamence is Flying, so Quagsire’s Earthquake never hits it, and Intimidate weakens both foes on entry. Damp also blocks your own side’s Explosion, so don’t pair it with one.'),
 ]
 
 # ---------------------------------------------------------------------------
