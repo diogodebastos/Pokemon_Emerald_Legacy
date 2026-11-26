@@ -755,6 +755,20 @@ COMBOS = [
             m('UMBREON', 'SYNCHRONIZE', 'LEFTOVERS', 'Bold', ['TOXIC', 'WISH', 'HELPING_HAND', 'PROTECT'], '')],
          html='Umbreon targets <b>its own partner</b> with Toxic. Poisoned Swellow gets <b>Guts ×1.5 Attack</b>, and Facade doubles to 140 power while it has a status condition. '
               'Wish heals back the poison damage. Guts also ignores burn’s Attack drop, so a partner’s Will-O-Wisp works too, if it isn’t a Fire type.'),
+    dict(name='Rock Slide flinch duo', pair=[
+            m('AERODACTYL', 'ROCK_HEAD', 'CHOICE_BAND', 'Jolly', ['ROCK_SLIDE', 'EARTHQUAKE', 'DOUBLE_EDGE', 'AERIAL_ACE'], ''),
+            m('DUGTRIO', 'ARENA_TRAP', 'SOFT_SAND', 'Jolly', ['EARTHQUAKE', 'ROCK_SLIDE', 'AERIAL_ACE', 'PROTECT'], '')],
+         html='Rock Slide hits both foes and makes each one flinch <b>30%</b> of the time, but only if the user moves first. Aerodactyl (base 130 Speed) and Dugtrio (base 120) '
+              'outspeed almost everything, so when both use Rock Slide, each foe has about a <b>51% chance</b> to lose its turn. Aerodactyl is Flying, so Dugtrio’s Earthquake never hits it, '
+              'and Arena Trap stops grounded foes from switching out. Dugtrio is immune to Electric and resists Rock, two of Aerodactyl’s weaknesses; they share only Water and Ice. '
+              'Rock Head means Double-Edge has no recoil.'),
+    dict(name='Sandstorm Rock Slide', pair=[
+            m('AERODACTYL', 'ROCK_HEAD', 'LEFTOVERS', 'Jolly', ['ROCK_SLIDE', 'EARTHQUAKE', 'TAUNT', 'PROTECT'], ''),
+            m('TYRANITAR', 'SAND_STREAM', 'LEFTOVERS', 'Adamant', ['DRAGON_DANCE', 'ROCK_SLIDE', 'EARTHQUAKE', 'CRUNCH'], '')],
+         html='Tyranitar’s <b>Sand Stream</b> sets a sandstorm that never runs out. Both Pokémon are Rock types, so the sand doesn’t hurt them and raises their <b>Sp. Def by 50%</b>, '
+              'while it chips the foes every turn. Aerodactyl leads with fast Rock Slide flinches and uses Taunt to stop the foes’ Rain Dance or Sunny Day from replacing the sand. '
+              'Tyranitar is slow (base 61 Speed), so its Rock Slide rarely flinches until it has used Dragon Dance. Aerodactyl is Flying, so Tyranitar’s Earthquake never hits it. '
+              'Watch out: both are weak to Water and Steel.'),
 ]
 
 # ---------------------------------------------------------------------------
