@@ -536,6 +536,7 @@ function selectPage(id) {
   const p = PAGES.find(x => x.id === id);
   if (!p) return;
   currentPage = id;
+  navTo(id);
   renderList();
   document.getElementById('page').innerHTML =
     (`<div class="kicker">${p.section} · ${p.kicker}</div><h2>${p.title}</h2>` + p.blocks.map(renderBlock).join(''))

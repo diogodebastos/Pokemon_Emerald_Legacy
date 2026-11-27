@@ -401,6 +401,7 @@ function selectItem(key) {
   const it = ITEMS.find(i => i.key === key);
   if (!it) return;
   current = key;
+  navTo(key);
   document.querySelectorAll('.it').forEach(el => el.classList.toggle('active', el.getAttribute('onclick').includes(`'${key}'`)));
   document.getElementById('welcome').style.display = 'none';
   document.getElementById('detail').hidden = false;

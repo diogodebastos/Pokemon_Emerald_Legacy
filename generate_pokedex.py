@@ -2452,6 +2452,7 @@ function goBack() {
 
 function selectPokemon(idx) {
   currentIdx = idx;
+  navTo(DATA[idx].key);
   document.querySelectorAll('.poke-item').forEach(el => {
     el.classList.toggle('active', parseInt(el.dataset.idx) === idx);
   });

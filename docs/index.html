@@ -465,6 +465,11 @@ function openApp(app, key, opts = {}) {
     });
     if (key != null && key !== '') {
       f.ready.then(() => { try { f.el.contentWindow.APP && f.el.contentWindow.APP.select(key); } catch (e) {} });
+    } else if (opts.fromHash) {
+      f.ready.then(() => { try { f.el.contentWindow.APP && f.el.contentWindow.APP.list(); } catch (e) {} });
+    } else {
+      // Opened from the dock: keep the page it is already showing in the URL
+      try { key = f.el.contentWindow.APP && f.el.contentWindow.APP.key; } catch (e) {}
     }
   }
   if (!canSplit()) split = false;
@@ -477,6 +482,15 @@ function openApp(app, key, opts = {}) {
   store.set('el.lastApp', app);
 }
 window.openApp = openApp;
+// An app reports that the user moved to another page inside it (site_shared.py navTo)
+window.appNavigated = (app, key, replace) => {
+  if (app !== current) return;
+  const h = '#' + app + (key ? '/' + encodeURIComponent(key) : '');
+  // On desktop the bare '#app' entry looks the same as its first page, so fill it in rather than
+  // leave a Back step that does nothing. On a phone it is the list, so it stays.
+  if (location.hash === '#' + app && !isPhone()) replace = true;
+  if (location.hash !== h) history[replace ? 'replaceState' : 'pushState'](null, '', h);
+};
 
 function layout() {
   const play = document.getElementById('app-play'), win = document.getElementById('app-window');

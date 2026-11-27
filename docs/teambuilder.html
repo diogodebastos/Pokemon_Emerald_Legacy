@@ -504,8 +504,25 @@ document.addEventListener('keydown', e => {
     e.preventDefault(); window.parent.openPalette();
   }
 });
+// The user moved to `key` inside this app: give it a history entry, so Back returns here and the
+// address bar holds a link to it. Selections the shell or the URL asked for (APP.select) stay silent.
+let navSilent = 0;
+function navTo(key, replace) {
+  if (navSilent || !window.APP || key == null) return;
+  key = String(key);
+  if (key === window.APP.key && !replace) return;
+  window.APP.key = key;
+  if (EMBEDDED) { try { window.parent.appNavigated(window.APP.id, key, replace); } catch (e) {} return; }
+  const h = '#' + encodeURIComponent(key);
+  if (location.hash !== h) history[replace ? 'replaceState' : 'pushState'](null, '', h);
+}
 function registerApp(id, select) {
-  window.APP = { id, key: null, select: key => { window.APP.key = key; try { return select(key); } catch (e) { console.warn('select failed', key, e); } } };
+  window.APP = {
+    id, key: null,
+    select: key => { window.APP.key = key; navSilent++; try { return select(key); } catch (e) { console.warn('select failed', key, e); } finally { navSilent--; } },
+    // Back onto the bare app (no key): on a phone that means the list
+    list: () => { window.APP.key = null; if (window.innerWidth <= 700 && typeof goBack === 'function') goBack(); },
+  };
   // Keep list/detail in sync when the frame crosses the phone breakpoint (e.g. split view in the dock shell)
   let wasMobile = window.innerWidth <= 700;
   window.addEventListener('resize', () => {
@@ -521,7 +538,7 @@ function registerApp(id, select) {
       else if (typeof goBack === 'function') goBack();
     }
   });
-  const fromHash = () => { const k = decodeURIComponent(location.hash.slice(1)); if (k) window.APP.select(k); };
+  const fromHash = () => { const k = decodeURIComponent(location.hash.slice(1)); if (k) window.APP.select(k); else window.APP.list(); };
   window.addEventListener('hashchange', fromHash);
   if (location.hash.length > 1) fromHash();
   else if (window.innerWidth <= 700 && typeof goBack === 'function') goBack();
@@ -777,6 +794,7 @@ function selectPage(id) {
   const p = PAGES.find(x => x.id === id);
   if (!p) return;
   currentPage = id;
+  navTo(id);
   renderList();
   document.getElementById('page').innerHTML =
     (`<div class="kicker">${p.section} · ${p.kicker}</div><h2>${p.title}</h2>` + p.blocks.map(renderBlock).join(''))
@@ -1255,6 +1273,7 @@ finalOnly = savedFinal === null ? true : savedFinal === '1';
 team = decode(store.get('el.team'));
 render();
 function showView(v) {
+  navTo(v === 'builder' ? 'builder' : (currentPage || 'pages'));
   document.getElementById('views').className = v;
   document.getElementById('tb-builder').classList.toggle('active', v === 'builder');
   document.getElementById('tb-pages').classList.toggle('active', v === 'pages');
@@ -1278,17 +1297,21 @@ function teamBlockExtra(b) {
   return `<div class="open-builder"><button class="btn" onclick="openInBuilder('${teamCode(b.members)}')">Open in Builder →</button></div>`;
 }
 function openInBuilder(code) {
+  showView('builder');  // first, so the page keeps its own history entry
   team = decode(code);
   save();
   render();
-  showView('builder');
   document.getElementById('view-builder').scrollTop = 0;
 }
 
 renderList();
 registerApp('teambuilder', key => {
+  if (key === 'builder' || key === 'pages') { showView(key); return; }
   if (PAGES.some(p => p.id === key)) { showView('pages'); selectPage(key); return; }
   showView('builder'); team = decode(key); save(); render();
+  // Point this history entry at the builder, so stepping Back onto it later never swaps the team
+  // you've since edited for the one in the old link.
+  if (EMBEDDED) queueMicrotask(() => navTo('builder', true));
 });
 </script>
 </body>

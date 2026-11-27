@@ -465,6 +465,7 @@ function applyFilters() {
 
 function selectMove(idx) {
   currentIdx = idx;
+  navTo(DATA[idx].name);
   document.querySelectorAll('.mv-item').forEach(el => el.classList.toggle('active', parseInt(el.dataset.idx) === idx));
   document.getElementById('welcome').style.display = 'none';
   document.getElementById('move-detail').style.display = 'block';

@@ -745,6 +745,7 @@ finalOnly = savedFinal === null ? true : savedFinal === '1';
 team = decode(store.get('el.team'));
 render();
 function showView(v) {
+  navTo(v === 'builder' ? 'builder' : (currentPage || 'pages'));
   document.getElementById('views').className = v;
   document.getElementById('tb-builder').classList.toggle('active', v === 'builder');
   document.getElementById('tb-pages').classList.toggle('active', v === 'pages');
@@ -768,17 +769,21 @@ function teamBlockExtra(b) {
   return `<div class="open-builder"><button class="btn" onclick="openInBuilder('${teamCode(b.members)}')">Open in Builder →</button></div>`;
 }
 function openInBuilder(code) {
+  showView('builder');  // first, so the page keeps its own history entry
   team = decode(code);
   save();
   render();
-  showView('builder');
   document.getElementById('view-builder').scrollTop = 0;
 }
 
 renderList();
 registerApp('teambuilder', key => {
+  if (key === 'builder' || key === 'pages') { showView(key); return; }
   if (PAGES.some(p => p.id === key)) { showView('pages'); selectPage(key); return; }
   showView('builder'); team = decode(key); save(); render();
+  // Point this history entry at the builder, so stepping Back onto it later never swaps the team
+  // you've since edited for the one in the old link.
+  if (EMBEDDED) queueMicrotask(() => navTo('builder', true));
 });
 </script>
 </body>

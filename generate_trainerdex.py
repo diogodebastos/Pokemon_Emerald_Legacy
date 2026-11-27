@@ -1048,6 +1048,7 @@ let currentVariant = 0;
 function selectTrainer(idx) {
   currentId = idx;
   currentVariant = 0;
+  navTo(DATA[idx].variants[0].id);
   document.querySelectorAll('.tr-item').forEach(el => el.classList.toggle('active', parseInt(el.dataset.idx) === idx));
   document.getElementById('welcome').style.display = 'none';
   document.getElementById('trainer-detail').style.display = 'block';
@@ -1061,6 +1062,7 @@ function selectTrainer(idx) {
 
 function switchVariant(vIdx) {
   currentVariant = vIdx;
+  navTo(DATA[currentId].variants[vIdx].id, true);  // a rematch tab swaps the entry, it isn't a new step
   renderDetail(DATA[currentId], vIdx);
 }
 
