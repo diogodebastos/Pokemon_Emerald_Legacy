@@ -575,6 +575,26 @@ TEAMS = [
             m('HITMONTOP', 'INTIMIDATE', 'LEFTOVERS', 'Adamant', ['FAKE_OUT', 'HELPING_HAND', 'BRICK_BREAK', 'ROCK_SLIDE'],
               'Intimidate weakens the foes’ own physical attackers, and Fake Out buys a free turn.'),
          ]),
+    dict(id='combos', name='Partner Combos Team', tag='Three Partner Combos · Earthquake-proof core',
+         blurb='Built from three pairs on the <a onclick="selectPage(\'doubles-combos\')">Partner Combos</a> page: <b>Explosion + Ghost</b> (Metagross and Gengar), '
+               '<b>Memento into a sweeper</b> (Weezing and Gyarados) and <b>Damp against Explosion</b> (Quagsire and Salamence). The pairs also feed each other: '
+               'Gengar and Weezing have Levitate and Salamence and Gyarados are Flying, so four of the six are immune to Earthquake and Metagross, Quagsire and Gyarados can use it on almost any turn. '
+               'Two Intimidates weaken physical foes every time they come in. No attacking type hits more than two of the six super-effectively.',
+         leads=[('METAGROSS', 'GENGAR'), ('SALAMENCE', 'QUAGSIRE'), ('WEEZING', 'GYARADOS')],
+         members=[
+            m('METAGROSS', 'CLEAR_BODY', 'LEFTOVERS', 'Adamant', ['METEOR_MASH', 'EARTHQUAKE', 'EXPLOSION', 'PROTECT'],
+              'Lead it with Gengar: Explosion and Earthquake both miss a Ghost with Levitate. Explode only while Quagsire is in the back, because its Damp makes Explosion fail.'),
+            m('GENGAR', 'LEVITATE', 'LEFTOVERS', 'Timid', ['THUNDERBOLT', 'ICE_PUNCH', 'HYPNOSIS', 'PROTECT'],
+              'Immune to Explosion, Earthquake, Normal and Fighting. Ice Punch is special in Gen 3, so it uses Gengar’s Sp. Atk and hits Salamence, Flygon and Gligar.'),
+            m('SALAMENCE', 'INTIMIDATE', 'LEFTOVERS', 'Naive', ['DRAGON_CLAW', 'ROCK_SLIDE', 'FIRE_BLAST', 'PROTECT'],
+              'Intimidate on entry, and Rock Slide hits both foes. Flying, so Quagsire’s and Metagross’s Earthquakes never hit it.'),
+            m('QUAGSIRE', 'DAMP', 'LEFTOVERS', 'Relaxed', ['SURF', 'EARTHQUAKE', 'ICE_BEAM', 'PROTECT'],
+              'While it is on the field, no one can use Explosion or Self-Destruct. Bring it in against Metagross, Golem or Electrode leads. Immune to Electric, which covers Gyarados’s 4× weakness. Its Earthquake hits Metagross, so use Surf next to it.'),
+            m('WEEZING', 'LEVITATE', 'LEFTOVERS', 'Impish', ['MEMENTO', 'WILL_O_WISP', 'SLUDGE_BOMB', 'PROTECT'],
+              'Will-O-Wisp cripples a physical attacker. When it is worn down, Memento lowers the main threat’s Attack and Sp. Atk by 2 each while Gyarados uses Dragon Dance.'),
+            m('GYARADOS', 'INTIMIDATE', 'LEFTOVERS', 'Adamant', ['DRAGON_DANCE', 'EARTHQUAKE', 'DOUBLE_EDGE', 'PROTECT'],
+              'The win condition. Dragon Dance behind Weezing’s Memento, then Earthquake freely beside Weezing, Gengar or Salamence. Keep it away from Electric attacks (4×).'),
+         ]),
     dict(id='stat-def', group='Stat Specialists', stat='def', name='Defense Specialists', tag='Physical walls · Reflect',
          blurb='Walls that shrug off physical hits. <b>Reflect</b> cuts physical damage to ⅔ in doubles (½ once only one ally is left), and Rock Head removes Double-Edge’s recoil. '
                'Physical walls are weak to special attacks, so Claydol also sets <b>Light Screen</b>.',
