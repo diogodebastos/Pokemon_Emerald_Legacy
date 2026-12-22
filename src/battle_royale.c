@@ -648,6 +648,9 @@ void ShowBattleRoyaleHud(void)
         gTasks[taskId].data[1] = 0xFFFF;
         gTasks[taskId].data[2] = 0xFFFF;
         gTasks[taskId].data[3] = -1;     // Last known BG0VOFS
+        // Nothing is drawn yet, so there is nothing to clear. Otherwise, returning to an
+        // open start menu would wipe the top of the menu instead of the HUD.
+        gTasks[taskId].tHidden = TRUE;
         gTasks[taskId].tLastView = sBattleRoyaleHudView;
         gTasks[taskId].tLastMapsec = gMapHeader.regionMapSectionId;
     }
