@@ -8,6 +8,7 @@
 #include "battle_setup.h"
 #include "wild_encounter.h"
 #include "pokemon.h"
+#include "constants/layouts.h"
 #include "constants/event_objects.h"
 #include "constants/event_object_movement.h"
 #include "constants/pokemon.h"
@@ -52,8 +53,15 @@ static u8 sSpawnStepTimer;
 // The Route 111 desert is all deep sand under a sandstorm: wandering TRACKS_FOOT
 // spawns flood the sprite pool with footprint field effects on top of the
 // weather sprites and break the map, so spawns are suppressed there.
+// The Battle Pike's wild room and the Battle Pyramid's floors have no entry in
+// gWildMonHeaders, so no spawn can ever appear there. Their Pokémon come from the
+// facilities' own tables, which only the RNG encounters read.
 static bool8 IsOverworldSpawnsBlockedMap(void)
 {
+    if (gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PIKE_ROOM_WILD_MONS
+        || gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR)
+        return TRUE;
+
     return gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(ROUTE111)
         && gSaveBlock1Ptr->location.mapNum == MAP_NUM(ROUTE111);
 }

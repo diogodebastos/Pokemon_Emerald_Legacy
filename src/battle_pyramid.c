@@ -1340,7 +1340,7 @@ static void MarkPyramidTrainerAsBattled(u16 trainerId)
     gObjectEvents[gSelectedObjectEvent].initialCoords.y = gObjectEvents[gSelectedObjectEvent].currentCoords.y;
 }
 
-void GenerateBattlePyramidWildMon(void)
+static void ConvertToPyramidWildMon(struct Pokemon *mon)
 {
     u8 name[POKEMON_NAME_LENGTH + 1];
     int i;
@@ -1357,10 +1357,10 @@ void GenerateBattlePyramidWildMon(void)
     else
         wildMons = sLevel50WildMonPointers[round];
 
-    id = GetMonData(&gEnemyParty[0], MON_DATA_SPECIES, NULL) - 1;
-    SetMonData(&gEnemyParty[0], MON_DATA_SPECIES, &wildMons[id].species);
+    id = GetMonData(mon, MON_DATA_SPECIES, NULL) - 1;
+    SetMonData(mon, MON_DATA_SPECIES, &wildMons[id].species);
     GetSpeciesName(name, wildMons[id].species);
-    SetMonData(&gEnemyParty[0], MON_DATA_NICKNAME, &name);
+    SetMonData(mon, MON_DATA_NICKNAME, &name);
     if (lvl != FRONTIER_LVL_50)
     {
         lvl = SetFacilityPtrsGetLevel();
@@ -1371,7 +1371,7 @@ void GenerateBattlePyramidWildMon(void)
     {
         lvl = wildMons[id].lvl - 5 + ((Random() % 11));
     }
-    SetMonData(&gEnemyParty[0],
+    SetMonData(mon,
                MON_DATA_EXP,
                &gExperienceTables[gSpeciesInfo[wildMons[id].species].growthRate][lvl]);
 
@@ -1379,25 +1379,25 @@ void GenerateBattlePyramidWildMon(void)
     {
     case 0:
     case 1:
-        SetMonData(&gEnemyParty[0], MON_DATA_ABILITY_NUM, &wildMons[id].abilityNum);
+        SetMonData(mon, MON_DATA_ABILITY_NUM, &wildMons[id].abilityNum);
         break;
     case ABILITY_RANDOM:
     default:
         if (gSpeciesInfo[wildMons[id].species].abilities[1])
         {
-            i = GetMonData(&gEnemyParty[0], MON_DATA_PERSONALITY, NULL) % 2;
-            SetMonData(&gEnemyParty[0], MON_DATA_ABILITY_NUM, &i);
+            i = GetMonData(mon, MON_DATA_PERSONALITY, NULL) % 2;
+            SetMonData(mon, MON_DATA_ABILITY_NUM, &i);
         }
         else
         {
             i = 0;
-            SetMonData(&gEnemyParty[0], MON_DATA_ABILITY_NUM, &i);
+            SetMonData(mon, MON_DATA_ABILITY_NUM, &i);
         }
         break;
     }
 
     for (i = 0; i < MAX_MON_MOVES; i++)
-        SetMonMoveSlot(&gEnemyParty[0], wildMons[id].moves[i], i);
+        SetMonMoveSlot(mon, wildMons[id].moves[i], i);
 
     // UB: Reading outside the array as lvl was used for mon level instead of frontier lvl mode.
     #ifndef UBFIX
@@ -1408,9 +1408,16 @@ void GenerateBattlePyramidWildMon(void)
     {
         id = (Random() % 17) + 15;
         for (i = 0; i < NUM_STATS; i++)
-            SetMonData(&gEnemyParty[0], MON_DATA_HP_IV + i, &id);
+            SetMonData(mon, MON_DATA_HP_IV + i, &id);
     }
-    CalculateMonStats(&gEnemyParty[0]);
+    CalculateMonStats(mon);
+}
+
+// Wild battles here are double battles, so both Pokémon need converting.
+void GenerateBattlePyramidWildMon(void)
+{
+    ConvertToPyramidWildMon(&gEnemyParty[0]);
+    ConvertToPyramidWildMon(&gEnemyParty[1]);
 }
 
 u8 GetPyramidRunMultiplier(void)
