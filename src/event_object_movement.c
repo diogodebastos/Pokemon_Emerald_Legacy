@@ -571,6 +571,8 @@ const u8 gInitialMovementTypeFacingDirections[NUM_MOVEMENT_TYPES] = {
 // Not a real OW palette tag; used for the white flash applied to followers
 #define OBJ_EVENT_PAL_TAG_WHITE                   (OBJ_EVENT_PAL_TAG_NONE - 1)
 #define OBJ_EVENT_PAL_TAG_NONE                    0x11FF
+// Pokémon that stand on maps share their palette slot with a (non-shiny) follower of the same species
+#define OBJ_EVENT_PAL_TAG_SPECIES(name)           (SPECIES_##name + SPECIES_OVERWORLD_TAG)
 
 #if OW_GFX_COMPRESS
 // This + localId is used as the tileTag
@@ -667,6 +669,42 @@ static const struct SpritePalette sObjectEventSpritePalettes[] = {
     #endif
     {gObjectEventPal_Substitute, OBJ_EVENT_PAL_TAG_SUBSTITUTE},
     {gObjectEventPaletteEmotes, OBJ_EVENT_PAL_TAG_EMOTES},
+    {gObjectEventPal_OverworldMonArticuno,     OBJ_EVENT_PAL_TAG_SPECIES(ARTICUNO)},
+    {gObjectEventPal_OverworldMonAzumarill,    OBJ_EVENT_PAL_TAG_SPECIES(AZUMARILL)},
+    {gObjectEventPal_OverworldMonAzurill,      OBJ_EVENT_PAL_TAG_SPECIES(AZURILL)},
+    {gObjectEventPal_OverworldMonCelebi,       OBJ_EVENT_PAL_TAG_SPECIES(CELEBI)},
+    {gObjectEventPal_OverworldMonDeoxys,       OBJ_EVENT_PAL_TAG_SPECIES(DEOXYS)},
+    {gObjectEventPal_OverworldMonDusclops,     OBJ_EVENT_PAL_TAG_SPECIES(DUSCLOPS)},
+    {gObjectEventPal_OverworldMonEevee,        OBJ_EVENT_PAL_TAG_SPECIES(EEVEE)},
+    {gObjectEventPal_OverworldMonEntei,        OBJ_EVENT_PAL_TAG_SPECIES(ENTEI)},
+    {gObjectEventPal_OverworldMonEspeon,       OBJ_EVENT_PAL_TAG_SPECIES(ESPEON)},
+    {gObjectEventPal_OverworldMonFlareon,      OBJ_EVENT_PAL_TAG_SPECIES(FLAREON)},
+    {gObjectEventPal_OverworldMonHoOh,         OBJ_EVENT_PAL_TAG_SPECIES(HO_OH)},
+    {gObjectEventPal_OverworldMonJirachi,      OBJ_EVENT_PAL_TAG_SPECIES(JIRACHI)},
+    {gObjectEventPal_OverworldMonJolteon,      OBJ_EVENT_PAL_TAG_SPECIES(JOLTEON)},
+    {gObjectEventPal_OverworldMonKecleon,      OBJ_EVENT_PAL_TAG_SPECIES(KECLEON)},
+    {gObjectEventPal_OverworldMonKirlia,       OBJ_EVENT_PAL_TAG_SPECIES(KIRLIA)},
+    {gObjectEventPal_OverworldMonLatias,       OBJ_EVENT_PAL_TAG_SPECIES(LATIAS)},
+    {gObjectEventPal_OverworldMonLatios,       OBJ_EVENT_PAL_TAG_SPECIES(LATIOS)},
+    {gObjectEventPal_OverworldMonLugia,        OBJ_EVENT_PAL_TAG_SPECIES(LUGIA)},
+    {gObjectEventPal_OverworldMonMew,          OBJ_EVENT_PAL_TAG_SPECIES(MEW)},
+    {gObjectEventPal_OverworldMonMewtwo,       OBJ_EVENT_PAL_TAG_SPECIES(MEWTWO)},
+    {gObjectEventPal_OverworldMonMoltres,      OBJ_EVENT_PAL_TAG_SPECIES(MOLTRES)},
+    {gObjectEventPal_OverworldMonPikachu,      OBJ_EVENT_PAL_TAG_SPECIES(PIKACHU)},
+    {gObjectEventPal_OverworldMonPoochyena,    OBJ_EVENT_PAL_TAG_SPECIES(POOCHYENA)},
+    {gObjectEventPal_OverworldMonRaikou,       OBJ_EVENT_PAL_TAG_SPECIES(RAIKOU)},
+    {gObjectEventPal_OverworldMonRegice,       OBJ_EVENT_PAL_TAG_SPECIES(REGICE)},
+    {gObjectEventPal_OverworldMonRegirock,     OBJ_EVENT_PAL_TAG_SPECIES(REGIROCK)},
+    {gObjectEventPal_OverworldMonRegisteel,    OBJ_EVENT_PAL_TAG_SPECIES(REGISTEEL)},
+    {gObjectEventPal_OverworldMonSkitty,       OBJ_EVENT_PAL_TAG_SPECIES(SKITTY)},
+    {gObjectEventPal_OverworldMonSudowoodo,    OBJ_EVENT_PAL_TAG_SPECIES(SUDOWOODO)},
+    {gObjectEventPal_OverworldMonSuicune,      OBJ_EVENT_PAL_TAG_SPECIES(SUICUNE)},
+    {gObjectEventPal_OverworldMonUmbreon,      OBJ_EVENT_PAL_TAG_SPECIES(UMBREON)},
+    {gObjectEventPal_OverworldMonVaporeon,     OBJ_EVENT_PAL_TAG_SPECIES(VAPOREON)},
+    {gObjectEventPal_OverworldMonWhismur,      OBJ_EVENT_PAL_TAG_SPECIES(WHISMUR)},
+    {gObjectEventPal_OverworldMonWingull,      OBJ_EVENT_PAL_TAG_SPECIES(WINGULL)},
+    {gObjectEventPal_OverworldMonZapdos,       OBJ_EVENT_PAL_TAG_SPECIES(ZAPDOS)},
+    {gObjectEventPal_OverworldMonZigzagoon,    OBJ_EVENT_PAL_TAG_SPECIES(ZIGZAGOON)},
     {NULL,                  OBJ_EVENT_PAL_TAG_NONE},
 };
 
@@ -2939,6 +2977,10 @@ static u8 LoadSpritePaletteIfTagExists(const struct SpritePalette *spritePalette
     if (paletteNum != 0xFF) // don't load twice; return
         return paletteNum;
     paletteNum = LoadSpritePalette(spritePalette);
+    // Pokémon that stand on maps bring their own palette, which may arrive in the middle of rain or drought
+    if (spritePalette->tag >= SPECIES_OVERWORLD_TAG && spritePalette->tag < SPECIES_OVERWORLD_SHINY_TAG
+     && gWeatherPtr->currWeather != WEATHER_FOG_HORIZONTAL) // don't want to weather blend in fog
+        UpdateSpritePaletteWithWeather(paletteNum);
     return paletteNum;
 }
 

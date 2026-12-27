@@ -440,11 +440,21 @@ MtChimney_EventScript_BusyMagmaGrunt6::
 	end
 
 MtChimney_EventScript_MagmaPoochyena::
-	msgbox MtChimney_Text_Bufoh, MSGBOX_SIGN
+	lockall
+	faceplayer
+	msgbox MtChimney_Text_Bufoh, MSGBOX_DEFAULT
+	applymovement VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	releaseall
 	end
 
 MtChimney_EventScript_AquaPoochyena::
-	msgbox MtChimney_Text_Bushaa, MSGBOX_SIGN
+	lockall
+	faceplayer
+	msgbox MtChimney_Text_Bushaa, MSGBOX_DEFAULT
+	applymovement VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	releaseall
 	end
 
 MtChimney_EventScript_MeteoriteMachine::
