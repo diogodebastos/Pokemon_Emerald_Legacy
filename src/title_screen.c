@@ -286,6 +286,22 @@ static const struct SpriteTemplate sSoloLevelingRightSpriteTemplate =
     .callback = SpriteCB_SoloLevelingRight,
 };
 
+// Colors 33 to 43 of emerald_version_sl.png: outline, steel from top to bottom, blade
+static const u16 sSoloLevelingPal[] =
+{
+    RGB(2, 1, 6),
+    RGB(31, 31, 31),
+    RGB(30, 31, 31),
+    RGB(28, 29, 31),
+    RGB(25, 27, 31),
+    RGB(22, 24, 31),
+    RGB(20, 21, 31),
+    RGB(18, 18, 31),
+    RGB(16, 16, 31),
+    RGB(15, 13, 30),
+    RGB(23, 20, 31),
+};
+
 static const struct CompressedSpriteSheet sSpriteSheet_SoloLeveling[] =
 {
     {
@@ -870,6 +886,7 @@ void CB2_InitTitleScreen(void)
             u16 colosseumColors[2] = { RGB(20, 0, 0), RGB(6, 6, 6) };
             LoadPalette(colosseumColors, OBJ_PLTT_ID(0) + 20, PLTT_SIZEOF(2));
         }
+        LoadPalette(sSoloLevelingPal, OBJ_PLTT_ID(2) + 1, sizeof(sSoloLevelingPal));
         LoadSpritePalette(&sSpritePalette_PressStart[0]);
         gMain.state = 2;
         break;
