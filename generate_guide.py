@@ -9,6 +9,7 @@ every fact was checked against the decomp source; file refs sit next to each blo
 import os
 import io
 import re
+import html
 import json
 import contextlib
 from functools import lru_cache
@@ -18,6 +19,8 @@ import generate_trainerdex as tdx
 import coverage_data as cov
 import guide_pages
 import doubles_teams as dt
+import battle_teams
+import vgc_finals
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -1351,6 +1354,15 @@ SMOGON_SOURCES = ('<a href="https://www.smogon.com/articles/adv-doubles-intro" t
                   '<a href="https://www.smogon.com/forums/threads/adv-doubles-ou.3666831/" target="_blank" rel="noopener">ADV Doubles OU</a> thread on Smogon')
 
 
+def target_label(mv):
+    t = cov.load()['moves'][mv]['target']
+    if t == 'MOVE_TARGET_BOTH':
+        return 'both foes · ½'
+    if t == 'MOVE_TARGET_FOES_AND_ALLY':
+        return 'all · hits ally'
+    return ''
+
+
 def build_doubles_pages():
     import generate_items as gi
     with contextlib.redirect_stdout(io.StringIO()):
@@ -1358,14 +1370,6 @@ def build_doubles_pages():
     D = cov.load()
     name = pdx.species_display_name
     title = lambda c: c.replace('_', ' ').title()
-
-    def target_label(mv):
-        t = D['moves'][mv]['target']
-        if t == 'MOVE_TARGET_BOTH':
-            return 'both foes · ½'
-        if t == 'MOVE_TARGET_FOES_AND_ALLY':
-            return 'all · hits ally'
-        return ''
 
     def member(mem):
         moves, keys = [], []
@@ -1508,13 +1512,170 @@ def build_doubles_pages():
     return pages + specialist_pages
 
 
+# ---------------------------------------------------------------------------
+# Gen 3 VGC Finals — real tournament teams (vgc_finals.py), shown as played.
+# ---------------------------------------------------------------------------
+def member_builder():
+    """-> member(line), which turns a real player's set into a team card.
+
+    line is "Name | Item | Ability | moves" or "Name | Item | Ability | Nature | EVs | moves".
+    The sets are never changed to fit this hack: whatever it does differently is marked instead.
+    """
+    import generate_items as gi
+    with contextlib.redirect_stdout(io.StringIO()):
+        bag = gi.build_data()[0]
+    D = cov.load()
+    norm = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
+    species = {norm(pdx.species_display_name(s)): s for s in D['species']}
+    move_keys = {norm(mv): mv for mv in D['moves']}
+    items = {norm(o['name']): o for o in bag}
+
+    def member(line):
+        mon, item, ability, *spread, mvs = [x.strip() for x in line.split('|')]
+        nature, evs = spread or ('', '')
+        sp = species[norm(mon)]  # a KeyError here means a typo or a Pokémon this game doesn't have
+        info = D['species'][sp]
+        ab = next((a for a in info['abilities'] if norm(a) == norm(ability)), None)
+        moves, keys, hp = [], [], ''
+        for mv in mvs.split(', '):
+            hidden = re.match(r'Hidden Power \[(\w+)\]', mv)
+            key = move_keys[norm('Hidden Power' if hidden else mv)]
+            x = D['moves'][key]
+            how = list(D['learn'][sp].get(key, []))
+            if hidden:
+                hp = hidden[1].upper()
+            moves.append(dict(type=hp if hidden else x['type'], name=pdx.fmt_move('MOVE_' + key),
+                              power=70 if hidden else x['power'] if x['power'] > 1 else '—' if x['power'] == 0 else 'varies',
+                              target=hidden[1] if hidden else target_label(key) if x['power'] else '',
+                              how=' · '.join(how) or ('Sketch' if sp == 'SMEARGLE' else 'Not learnable in this hack'), tip='', alt=''))
+            keys.append(key)
+        it = items.get(norm(item))
+        notes = []
+        if not ab:
+            notes.append(f'{ability} isn’t one of its abilities in this hack.')
+        if item and not it:
+            notes.append(f'{item} can’t be obtained in this hack.')
+        return dict(sprite='mon:' + sp, sp=sp, name=pdx.species_display_name(sp), types=list(info['types']), ability=ability,
+                    item=dict(icon='item:' + it['key'] if it else '', key=it['key'] if it else '', name=item or 'No item'),
+                    nature=nature, evs=evs, moves=moves, note=' '.join(notes), abil=ab or '', mvkeys=keys, hp=hp)
+    return member
+
+
+def ext_link(url, label):
+    return f'<a href="{url}" target="_blank" rel="noopener">{html.escape(label)}</a>'
+
+
+def build_vgc_page(member):
+    blocks = [dict(type='p', html='Both teams from the final of every <b>Orre Cup</b> with public teamsheets, newest first, exactly as registered.'),
+              dict(type='p', html='<span class="dim">Orre Colosseum is the format players use as “Gen 3 VGC”: doubles, bring six Pokémon and pick four, Gen 1 to 3 only. '
+                                  'Official VGC began later, in 2009 on Gen 4. The public teamsheets don’t include natures or EVs. Results and teamsheets: '
+                                  + ext_link('https://orrecolosseum.wordpress.com/tournaments/', 'Orre Colosseum') + '.</span>'),
+              dict(type='jump', items=[[f'cup-{cup}', f'Cup {cup}'] for cup, *_ in vgc_finals.FINALS])]
+    for cup, date, ruleset, finalists in vgc_finals.FINALS:
+        blocks.append(dict(type='h', text=f'Orre Cup {cup} · {date}', anchor=f'cup-{cup}'))
+        blocks.append(dict(type='p', html=vgc_finals.FORMATS[ruleset]))
+        for place, (player, team) in zip(('Champion', 'Runner-up'), finalists):
+            if len(team) != 6:
+                raise ValueError(f'Orre Cup {cup}: {player} has {len(team)} Pokémon')
+            blocks.append(dict(type='sub', text=html.escape(player), tag=place))
+            blocks.append(dict(type='team', members=[member(x) for x in team]))
+    return dict(id='vgc-orre', section='Gen 3 VGC Finals', title='Orre Cup Finals',
+                kicker=f'Cups {vgc_finals.FINALS[-1][0]}–{vgc_finals.FINALS[0][0]} · 20 teams', blocks=blocks)
+
+
+def build_smogon_pages(member):
+    intro = {
+        'ou': 'Six teams from Smogon’s own ' + ext_link(battle_teams.OU_URL, 'ADV OU sample teams') + ', one per style, easiest to learn first. '
+              'OU is the main Gen 3 tier: no box legendaries, Latios, Latias, Mew or Deoxys.',
+        'ubers': 'The six sample teams in Smogon’s ' + ext_link(battle_teams.UBERS_URL, 'ADV Ubers hub') + '. Ubers is the tier where box legendaries are allowed.',
+    }
+    pages = []
+    for key, title, teams in (('ou', 'Smogon OU', battle_teams.OU), ('ubers', 'Smogon Ubers', battle_teams.UBERS)):
+        blocks = [dict(type='p', html=intro[key]),
+                  dict(type='callout', html='Smogon plays <b>singles, six against six</b>. Almost every battle in this hack is a double battle, so treat these as teams for '
+                                            'Pokémon Showdown or as a source of good sets. For teams built for doubles, see Double Battles and Gen 3 VGC Finals.'),
+                  dict(type='jump', items=[[f'{key}-{i}', html.escape(t[0])] for i, t in enumerate(teams)])]
+        for i, (name, author, style, url, text, team) in enumerate(teams):
+            if len(team) != 6:
+                raise ValueError(f'{title}: {name} has {len(team)} Pokémon')
+            blocks.append(dict(type='h', text=html.escape(name), anchor=f'{key}-{i}'))
+            by = f'By {html.escape(author)} · {style}' + (' · ' + ext_link(url, 'importable') if url else '')
+            blocks.append(dict(type='p', html=f'{text}<br><span class="dim">{by}</span>'))
+            blocks.append(dict(type='team', members=[member(x) for x in team]))
+        pages.append(dict(id='smogon-' + key, section='Smogon Singles', title=title, kicker=f'{len(teams)} sample teams', blocks=blocks))
+    return pages
+
+
+def palace_natures():
+    """Nature -> chance of (attack, defense, support) moves at 50% HP or more, then below it."""
+    with open(os.path.join(pdx.BASE, 'src/battle_script_commands.c')) as f:
+        rows = re.findall(r'\[NATURE_(\w+)\]\s*=\s*PALACE_STYLE\(([^)]*)\)', f.read())
+    out = {}
+    for nature, nums in rows:
+        a, d, a2, d2 = (int(x) for x in nums.split(','))
+        out[nature.title()] = (a, d, 100 - a - d, a2, d2, 100 - a2 - d2)
+    return out
+
+
+def build_facility_page(member):
+    natures = palace_natures()
+    blocks = [
+        dict(type='p', html='The longest recorded win streaks at each facility, with the exact team. All of them come from the '
+                            + ext_link(battle_teams.RECORDS_URL, 'Smogon Gen 3 Battle Frontier leaderboard') + ', as of January 2027.'),
+        dict(type='callout', html='The streaks were set on the <b>original Emerald</b>. This hack rebalanced the opponents’ sets and gave several Frontier Brains new teams, '
+                                  'so expect the same strengths but not the same numbers. It also lets you bring <b>Mew, Celebi, Jirachi, Deoxys (Defense) and Deoxys (Speed)</b>, '
+                                  'which none of these players could use.'),
+        dict(type='jump', items=[['all-in-one', 'All-in-one']] + [[a, name] for a, name, *_ in battle_teams.FRONTIER]),
+        dict(type='h', text='One team for everything but the Factory', anchor='all-in-one'),
+        dict(type='p', html='Speedrunners who go for every Gold Symbol use this team everywhere except the Factory. Werster finished that run in about 19 hours. '
+                            'Latios, Metagross and Swampert cover each other’s weaknesses, and all three are quick to get. If you only want the symbols, start here.'
+                            '<br><span class="dim">Sources: ' + ext_link('https://pastebin.com/c796fkZT', 'Werster’s FAQ') + ' · '
+                            + ext_link('https://pastebin.com/sfm7CdS2', 'a later runner’s FAQ') + '</span>'),
+        dict(type='team', members=[member(x) for x in battle_teams.SPEEDRUN]),
+        dict(type='table', head=['Facility', 'Lead order', 'Changes'], rows=[
+            [dict(html=f'<b>{a}</b>'), dict(text=b), dict(text=c)] for a, b, c in battle_teams.SPEEDRUN_SWAPS]),
+    ]
+    for anchor, name, teams, notes in battle_teams.FRONTIER:
+        blocks.append(dict(type='h', text=name, anchor=anchor))
+        for mode, streak, player, where, src, video, why, team in teams:
+            blocks.append(dict(type='sub', text=streak, tag=mode))
+            links = [ext_link(src, 'source')] + ([ext_link(video, 'video')] if video else [])
+            blocks.append(dict(type='p', html=f'{why}<br><span class="dim">{html.escape(player)} · {where} · {" · ".join(links)}</span>'))
+            blocks.append(dict(type='team', members=[member(x) for x in team]))
+        if anchor == 'factory':
+            blocks.append(dict(type='p', html=notes[0]))
+            blocks.append(dict(type='list', items=battle_teams.FACTORY_TIPS))
+            blocks.append(dict(type='p', html='<span class="dim">Sources: '
+                               + ext_link('https://www.smogon.com/forums/posts/9045450', 'JoebertIII’s Factory guide') + ' · '
+                               + ext_link('https://pastebin.com/zKjeJSMt', 'speedrun Factory FAQ') + '</span>'))
+            blocks.append(dict(type='callout', html='<b>Different here:</b> opponents are smarter from the start. They avoid useless moves from round 1 and go for knockouts from round 3, '
+                                                    'where the original waits until rounds 3 and 5.'))
+            continue
+        if anchor == 'palace':
+            used = ['Sassy', 'Brave', 'Hasty', 'Hardy', 'Modest']
+            pct = lambda n, k: ' / '.join(f'{x}%' for x in natures[n][k:k + 3])
+            blocks.append(dict(type='p', html='<b>Different here:</b> this hack retuned the nature odds, and a Pokémon with no move of the chosen kind no longer risks wasting its turn. '
+                                              'The chances below are this hack’s, as attack / defense / support:'))
+            blocks.append(dict(type='table', head=['Nature', 'At 50% HP or more', 'Below 50% HP'], rows=[
+                [dict(html=f'<b>{n}</b>'), dict(text=pct(n, 0)), dict(text=pct(n, 3))] for n in used]))
+        for note in notes:
+            blocks.append(dict(type='callout', html=note))
+    return dict(id='frontier-teams', section='Battle Frontier Teams', title='Best Team per Facility', kicker='Records · Speedrun team', blocks=blocks)
+
+
+def build_competitive_pages():
+    """Real players' teams: Battle Frontier records, Smogon samples and Orre Cup finals."""
+    member = member_builder()
+    return [build_facility_page(member)] + build_smogon_pages(member) + [build_vgc_page(member)]
+
+
 def load_type_icon_b64(t):
     return pdx.load_type_icon_b64(t)
 
 
 # The battling sections live in the Team app (generate_teambuilder.py); the Guide keeps the
 # walkthrough reference pages. Nothing links across the two groups.
-TEAM_SECTIONS = ('Team Building', 'Double Battles', 'Stat Specialists')
+TEAM_SECTIONS = ('Team Building', 'Double Battles', 'Stat Specialists', 'Battle Frontier Teams', 'Smogon Singles', 'Gen 3 VGC Finals')
 
 
 def ability_index():
@@ -1569,7 +1730,7 @@ def build_data():
     pages = (build_pages(trainers) + build_thief_pages(trainers) + build_safari_pages(item_names)
              + build_frontier_pages(item_names) + build_hidden_power_pages()
              + build_ability_pages()
-             + build_coverage_pages() + build_doubles_pages())
+             + build_coverage_pages() + build_doubles_pages() + build_competitive_pages())
 
     refs = page_refs(pages)
 

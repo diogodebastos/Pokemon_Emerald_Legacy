@@ -277,7 +277,7 @@ GUIDE_PAGES_CSS
     <div id="sidebar">
       <div id="sidebar-header">
         <h1>Team Pages</h1>
-        <span class="volume">Vol. VI · Coverage · Doubles · Specialists</span>
+        <span class="volume">Vol. VI · Coverage · Doubles · Records</span>
       </div>
       <div id="page-list"></div>
     </div>
@@ -761,7 +761,7 @@ function teamCode(members) {
   return members.slice(0, 6).map(x => {
     const s = SPECIES[byKey[x.sp]];
     const ab = s ? Math.max(0, s.ab.findIndex(a => a[0] === x.abil)) : 0;
-    return `${x.sp}:${ab}:${(x.mvkeys || []).join(',')}:${(x.item && x.item.key) || ''}`;
+    return `${x.sp}:${ab}:${(x.mvkeys || []).join(',')}:${(x.item && x.item.key) || ''}${x.hp ? ':' + x.hp : ''}`;
   }).join(';');
 }
 function teamBlockExtra(b) {
@@ -792,7 +792,7 @@ registerApp('teambuilder', key => {
 
 
 def team_pages():
-    """The battling pages (Team Building, Double Battles, Stat Specialists), split off the Guide.
+    """The battling pages (generate_guide.TEAM_SECTIONS), split off the Guide.
     Species sprites are dropped: the builder's own sprite list already holds them (spriteFallback)."""
     with contextlib.redirect_stdout(io.StringIO()):
         _, (pages, sprites) = gdx.split_pages(*gdx.build_data())

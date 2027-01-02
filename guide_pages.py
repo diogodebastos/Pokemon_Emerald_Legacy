@@ -247,6 +247,12 @@ CSS = r'''  :root {
   table.mu td.res { background: rgba(46,176,112,0.22); color: var(--ink); }
   table.mu td.imm { background: rgba(46,176,112,0.5); color: var(--ink); font-weight: 700; }
 
+  .sub-title { display: flex; align-items: center; gap: 10px; margin: 22px 0 8px; font-family: var(--f-serif); font-size: 17px; }
+  .sub-title .stat-tag { font-family: var(--f-mono); font-size: 10px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .jump a { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--rule); background: var(--paper-2); padding: 5px 10px; }
+  .jump a:hover { border-color: var(--jade-bright); }
+
   /* Double Battles */
   .leads { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 4px 0 16px; }
   .leads .lbl { font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-mut); }
@@ -258,6 +264,7 @@ CSS = r'''  :root {
   .tm-meta .it-name { font-family: var(--f-mono); font-weight: 400; color: var(--ink-dim); font-size: 10px; gap: 2px; }
   .tm-meta .it-name img { width: 20px; height: 20px; }
   .tgt { font-family: var(--f-mono); font-size: 8px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--jade-bright); border: 1px solid var(--rule); padding: 0 4px; margin-left: 6px; vertical-align: middle; text-decoration: none; display: inline-block; }
+  .ty-none { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border: 1px solid var(--rule); font-family: var(--f-mono); font-size: 10px; color: var(--ink-dim); }
   .mv-how a.xl { font-family: var(--f-mono); }
   .monlist { margin: 4px 0 16px; }
   .stat-tag { color: var(--jade-bright); border: 1px solid var(--jade-bright); padding: 0 5px; }
@@ -368,13 +375,16 @@ function cell(c) {
   return c.html !== undefined ? c.html : c.text;
 }
 
-function tyIcon(t) { return `<img class="tyicon" src="${SPRITES['type:' + t] || ''}" alt="${t}" title="${t[0] + t.slice(1).toLowerCase()}">`; }
+function tyIcon(t) {
+  if (!SPRITES['type:' + t]) return '<span class="tyicon ty-none" title="??? type">???</span>';  // Curse: only the 17 real types' icons are baked in
+  return `<img class="tyicon" src="${SPRITES['type:' + t] || ''}" alt="${t}" title="${t[0] + t.slice(1).toLowerCase()}">`;
+}
 function monChip(m) { return `<span class="monchip" data-tip="${m.name}">${img(m.sprite, m.name)}${xlink('pokedex', m.sp, m.name)}</span>`; }
 function renderMember(x) {
   return `<div class="tm">
     <div class="duo-mon">${img(x.sprite, x.name)}<div><div class="card-title">${xlink('pokedex', x.sp, x.name)}</div>
       <div class="duo-types">${x.types.map(tyIcon).join('')}</div>
-      <div class="tm-meta"><span>${x.ability}</span><span class="it-name">${img(x.item.icon, x.item.name)}${xlink('bag', x.item.key, x.item.name)}</span><span>${x.nature}</span>${x.stat ? `<span class="stat-tag">${x.stat}</span>` : ''}</div></div></div>
+      <div class="tm-meta"><span>${x.ability}</span><span class="it-name">${img(x.item.icon, x.item.name)}${xlink('bag', x.item.key, x.item.name)}</span><span>${x.nature}</span>${x.evs ? `<span class="tm-evs">${x.evs}</span>` : ''}${x.stat ? `<span class="stat-tag">${x.stat}</span>` : ''}</div></div></div>
     <div class="duo-moves">${x.moves.map(m => `<div class="duo-move">
       ${tyIcon(m.type)}<span class="mv-name${m.tip ? ' has-alt' : ''}" data-move="${m.name}"${m.tip ? ` data-tip="${m.tip.replace(/"/g, '&quot;')}"` : ''}>${m.name}${m.tip ? `<span class="alt-flag">⚑ ${m.alt}</span>` : ''}${m.target ? `<span class="tgt">${m.target}</span>` : ''}</span>
       <span class="mv-pow">${m.power}</span>
@@ -474,7 +484,9 @@ function renderAbilities(b) {
 function renderBlock(b) {
   switch (b.type) {
     case 'p': return `<p class="p">${b.html}</p>`;
-    case 'h': return `<div class="section-title">${b.text}</div>`;
+    case 'h': return `<div class="section-title"${b.anchor ? ` id="anc-${b.anchor}"` : ''}>${b.text}</div>`;
+    case 'sub': return `<div class="sub-title"><span class="stat-tag">${b.tag}</span>${b.text}</div>`;
+    case 'jump': return `<div class="jump">${b.items.map(([k, t]) => `<a onclick="selectPage('${currentPage}/${k}')">${t}</a>`).join('')}</div>`;
     case 'callout': return `<div class="callout">${b.html}</div>`;
     case 'list': return `<ul class="list">${b.items.map(i => `<li>${i}</li>`).join('')}</ul>`;
     case 'table':
