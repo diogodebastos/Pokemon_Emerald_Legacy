@@ -140,7 +140,7 @@ def collect(items):
     add(items, 'ITEM_UP_GRADE', 'prize', dict(where='Mauville Game Corner', cost='9,999 coins (after Porygon and Wattson’s Team 3)'))
     ex = read('data/maps/BattleFrontier_ExchangeServiceCorner/scripts.inc')
     for m in re.finditer(r'setvar\s+VAR_0x8008,\s*(\d+)\s*\n\s*setvar\s+VAR_0x8009,\s*(ITEM_\w+)', ex):
-        add(items, m.group(2), 'prize', dict(where='Battle Frontier Exchange Service Corner', cost=f'{m.group(1)} BP'))
+        add(items, m.group(2), 'prize', dict(where='Battle Frontier Exchange Service Corner', cost='free' if m.group(1) == '0' else f'{m.group(1)} BP'))
     import generate_guide as gg
     for mode, lst in gg.HILL_PRIZES.items():
         for ti, key in enumerate(lst):

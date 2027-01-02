@@ -736,14 +736,14 @@ def build_frontier_pages(item_names):
                             'The overworld Anabel, Tucker, Spenser, Greta, Noland, Lucy and Brandon on Hoenn’s routes are '
                             '<a onclick="selectPage(\'rematch-br\')">Battle Royale trainers</a> with different teams.'),
     ]))
-    bp_rows = [
-        ['Vitamins', [('ITEM_PROTEIN', 1), ('ITEM_CALCIUM', 1), ('ITEM_IRON', 1), ('ITEM_ZINC', 1), ('ITEM_CARBOS', 1), ('ITEM_HP_UP', 1), ('ITEM_RARE_CANDY', 24)]],
-        ['Held items', [('ITEM_LEFTOVERS', 48), ('ITEM_WHITE_HERB', 48), ('ITEM_QUICK_CLAW', 48), ('ITEM_MENTAL_HERB', 48),
-                        ('ITEM_BRIGHT_POWDER', 64), ('ITEM_CHOICE_BAND', 64), ('ITEM_KINGS_ROCK', 64), ('ITEM_FOCUS_BAND', 64),
-                        ('ITEM_SCOPE_LENS', 64), ('ITEM_METAL_COAT', 64)]],
-        ['Berries', [('ITEM_LIECHI_BERRY', 48), ('ITEM_GANLON_BERRY', 48), ('ITEM_SALAC_BERRY', 48), ('ITEM_PETAYA_BERRY', 48),
-                     ('ITEM_APICOT_BERRY', 48), ('ITEM_POMEG_BERRY', 3), ('ITEM_KELPSY_BERRY', 3), ('ITEM_QUALOT_BERRY', 3),
-                     ('ITEM_HONDEW_BERRY', 3), ('ITEM_GREPA_BERRY', 3), ('ITEM_TAMATO_BERRY', 3)]],
+    prize_clerks = [
+        ['Vitamins', ['ITEM_PROTEIN', 'ITEM_CALCIUM', 'ITEM_IRON', 'ITEM_ZINC', 'ITEM_CARBOS', 'ITEM_HP_UP', 'ITEM_RARE_CANDY']],
+        ['Held items', ['ITEM_LEFTOVERS', 'ITEM_WHITE_HERB', 'ITEM_QUICK_CLAW', 'ITEM_MENTAL_HERB',
+                        'ITEM_BRIGHT_POWDER', 'ITEM_CHOICE_BAND', 'ITEM_KINGS_ROCK', 'ITEM_FOCUS_BAND',
+                        'ITEM_SCOPE_LENS', 'ITEM_METAL_COAT']],
+        ['Berries', ['ITEM_LIECHI_BERRY', 'ITEM_GANLON_BERRY', 'ITEM_SALAC_BERRY', 'ITEM_PETAYA_BERRY',
+                     'ITEM_APICOT_BERRY', 'ITEM_POMEG_BERRY', 'ITEM_KELPSY_BERRY', 'ITEM_QUALOT_BERRY',
+                     'ITEM_HONDEW_BERRY', 'ITEM_GREPA_BERRY', 'ITEM_TAMATO_BERRY']],
     ]
     pages.append(dict(id='frontier-rewards', section=S, title='Rewards & Battle Points', kicker='Scott · Exchange · Tutors', blocks=[
         dict(type='h', text="Scott's House"),
@@ -754,12 +754,12 @@ def build_frontier_pages(item_names):
             [dict(text='All 7 Gold Symbols'), dict(html='<b>Starf Berry</b> and a <b>shiny Beldum</b> (Lv.5)')],
             [dict(text='Battle Tower singles streak 50 / 100'), dict(text='Silver Shield / Gold Shield decorations')],
         ]),
-        dict(type='h', text='Exchange Service Corner (BP)'),
+        dict(type='h', text='Exchange Service Corner (free)'),
         dict(type='table', head=['Clerk', 'Prizes'], rows=[
-            [dict(text=name), dict(items=[dict(name=f'{tdx.item_display(c, item_names)} · {bp} BP', n=1, icon='item:' + c) for c, bp in lst])]
-            for name, lst in bp_rows] + [[dict(text='Decorations'), dict(text='Dolls, cushions and posters (16–100 BP)')]]),
-        dict(type='callout', html='<b>Move tutors in Lounge 7 are free</b> in this version (vanilla charged 16–48 BP). '
-                                  'They teach Softboiled, Seismic Toss, Dream Eater, Mega Punch, Mega Kick, Body Slam, '
+            [dict(text=name), dict(items=[dict(name=tdx.item_display(c, item_names), n=1, icon='item:' + c) for c in lst])]
+            for name, lst in prize_clerks] + [[dict(text='Decorations'), dict(text='Dolls, cushions and posters')]]),
+        dict(type='callout', html='<b>Every prize here is free</b> in this version (vanilla charged up to 256 BP), and so are the <b>move tutors in Lounge 7</b> (vanilla: 16–48 BP). '
+                                  'The tutors teach Softboiled, Seismic Toss, Dream Eater, Mega Punch, Mega Kick, Body Slam, '
                                   'Rock Slide, Counter, Thunder Wave, Swords Dance, Defense Curl, Snore, Mud-Slap, Swift, Icy Wind, Endure, '
                                   'Psych Up, Ice Punch, ThunderPunch and Fire Punch.'),
         dict(type='h', text='Around the Frontier'),
